@@ -72,23 +72,43 @@ func expectQuiet(t *testing.T, w *Watcher) {
 }
 
 func TestNew_Errors(t *testing.T) {
-	tests := []struct {
-		name  string
-		paths []string
-	}{
-		{name: "no paths", paths: nil},
-		{name: "missing parent dir", paths: []string{"/definitely/not/a/real/dir/file"}},
+	w, err := New([]string{"/definitely/not/a/real/dir/file"}, testDebounce)
+	if err == nil {
+		_ = w.fsw.Close()
+
+		t.Fatal("expected error, got nil")
+	}
+}
+
+// TestNew_IdleWatcher pins the contract main relies on: an empty path
+// list yields a watcher that emits no events and whose Run returns nil
+// when the context is cancelled
+func TestNew_IdleWatcher(t *testing.T) {
+	w, err := New(nil, testDebounce)
+	if err != nil {
+		t.Fatalf("New(nil): %v", err)
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			w, err := New(tt.paths, testDebounce)
-			if err == nil {
-				_ = w.fsw.Close()
+	ctx, cancel := context.WithCancel(context.Background())
+	runErr := make(chan error, 1)
 
-				t.Fatal("expected error, got nil")
-			}
-		})
+	go func() { runErr <- w.Run(ctx) }()
+
+	expectQuiet(t, w)
+
+	cancel()
+
+	select {
+	case err := <-runErr:
+		if err != nil {
+			t.Fatalf("Run: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for Run to return")
+	}
+
+	if _, open := <-w.Events(); open {
+		t.Fatal("Events channel should be closed after Run returns")
 	}
 }
 

@@ -24,12 +24,10 @@ type SSHConfig struct {
 	checks []config.SSHCheck
 }
 
-// NewSSHConfig builds an SSHConfig from a validated rulebook entry
+// NewSSHConfig builds an SSHConfig from a validated rulebook entry.
+// Field constraints are enforced by config.Resource.validateSSH, the
+// single validation layer
 func NewSSHConfig(r config.Resource) (engine.Resource, error) {
-	if r.Path == "" || len(r.Checks) == 0 {
-		return nil, fmt.Errorf("ssh_config needs a path and at least one check")
-	}
-
 	return &SSHConfig{id: r.ID, path: r.Path, checks: r.Checks}, nil
 }
 

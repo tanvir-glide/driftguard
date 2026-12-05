@@ -3,7 +3,6 @@ package resources
 import (
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"github.com/tanvir-glide/driftguard/internal/config"
@@ -286,18 +285,4 @@ func TestSSHConfig_Contract(t *testing.T) {
 
 		return newSSH(t, path, rootNo, config.SSHCheck{Parameter: "PasswordAuthentication", Desired: "no"})
 	})
-}
-
-func TestNewSSHConfig_Invalid(t *testing.T) {
-	tests := []config.Resource{
-		{Type: config.TypeSSHConfig, ID: "a", Checks: []config.SSHCheck{rootNo}},
-		{Type: config.TypeSSHConfig, ID: "a", Path: "/etc/ssh/sshd_config"},
-	}
-
-	for _, r := range tests {
-		_, err := NewSSHConfig(r)
-		if err == nil || !strings.Contains(err.Error(), "ssh_config") {
-			t.Errorf("want ssh_config error, got %v", err)
-		}
-	}
 }

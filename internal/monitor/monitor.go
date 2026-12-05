@@ -29,12 +29,10 @@ type Watcher struct {
 }
 
 // New creates a Watcher for the given file paths. Rapid bursts of
-// changes to the same file are collapsed into one event after debounce
+// changes to the same file are collapsed into one event after debounce.
+// Empty paths yield an idle watcher that emits no events, so callers
+// need no special case for rulebooks without file-backed resources
 func New(paths []string, debounce time.Duration) (*Watcher, error) {
-	if len(paths) == 0 {
-		return nil, fmt.Errorf("monitor: no paths to watch")
-	}
-
 	fsw, err := fsnotify.NewWatcher()
 	if err != nil {
 		return nil, fmt.Errorf("monitor: create watcher: %w", err)

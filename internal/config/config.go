@@ -62,6 +62,12 @@ type SSHCheck struct {
 	Desired   string `yaml:"desired"`
 }
 
+// Desired port states for a port resource
+const (
+	DesiredListening = "listening"
+	DesiredClosed    = "closed"
+)
+
 // FirewallRule describes one rule that must be present
 type FirewallRule struct {
 	Chain    string `yaml:"chain"`
@@ -271,7 +277,7 @@ func (r Resource) validatePort() []error {
 		errs = append(errs, fmt.Errorf("protocol %q must be tcp or udp", r.Protocol))
 	}
 
-	if !oneOf(r.DesiredState, "listening", "closed") {
+	if !oneOf(r.DesiredState, DesiredListening, DesiredClosed) {
 		errs = append(errs, fmt.Errorf("desired_state %q must be listening or closed", r.DesiredState))
 	}
 

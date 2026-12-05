@@ -16,7 +16,7 @@ import (
 	"github.com/tanvir-glide/driftguard/internal/resources"
 )
 
-const version = "0.2.0-m2"
+const version = "0.3.0-m3"
 
 func main() {
 	os.Exit(run())
@@ -60,6 +60,8 @@ func serve(logger *slog.Logger, rb *config.Rulebook, debounce time.Duration) int
 
 	registry := engine.NewRegistry(map[string]engine.Factory{
 		config.TypeSSHConfig: resources.NewSSHConfig,
+		config.TypePort:      resources.NewPort,
+		config.TypeFirewall:  resources.NewFirewall,
 	})
 
 	built, skipped, err := registry.Build(rb)
@@ -76,6 +78,8 @@ func serve(logger *slog.Logger, rb *config.Rulebook, debounce time.Duration) int
 	rec := engine.NewReconciler(logger, rb, built)
 	paths := rb.WatchPaths()
 
+	// An empty path list yields an idle watcher, so the event loop
+	// below is the only lifecycle either way
 	w, err := monitor.New(paths, debounce)
 	if err != nil {
 		logger.Error("start monitor", "error", err)

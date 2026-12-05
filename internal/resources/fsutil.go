@@ -72,6 +72,14 @@ func WriteFileAtomic(path string, data []byte) (err error) {
 	return syncDir(dir)
 }
 
+// fileExists reports whether path exists as a regular file (or symlink to
+// one). It is used to probe for optional files such as /proc/net/tcp6
+func fileExists(path string) bool {
+	info, err := os.Stat(path)
+
+	return err == nil && !info.IsDir()
+}
+
 // syncDir flushes the directory entry so the rename survives a crash
 func syncDir(dir string) error {
 	d, err := os.Open(dir)
